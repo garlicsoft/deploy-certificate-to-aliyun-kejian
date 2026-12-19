@@ -42,15 +42,15 @@
 3. 在左侧边栏中找到 **"Secrets and variables" → "Actions"**
 4. 点击 **"New repository secret"** 按钮，逐个添加以下秘密变量：
 
-| 变量名                     | 说明                                               | 示例值                         |
-| :------------------------- | :------------------------------------------------- | :----------------------------- |
-| `ALIYUN_DNS_ACCESS_KEY_ID`     | DNS 验证用 AccessKey ID                            | `LTAI5txxxxxxxxxxxxx`          |
-| `ALIYUN_DNS_ACCESS_KEY_SECRET` | DNS 验证用 AccessKey Secret                        | `h6J9Zxxxxxxxxxxxxxxxxxxxx`    |
-| `ALIYUN_CDN_ACCESS_KEY_ID`     | CDN 部署用 AccessKey ID                            | `LTAI5txxxxxxxxxxxxx`          |
-| `ALIYUN_CDN_ACCESS_KEY_SECRET` | CDN 部署用 AccessKey Secret                        | `h6J9Zxxxxxxxxxxxxxxxxxxxx`    |
-| `DOMAINS`                  | 根域名，多个用**英文逗号**隔开；工作流申请 `*.域名` 泛解析证书 | `example.com,test.org`         |
-| `ALIYUN_CDN_DOMAINS`       | CDN 加速域名，多个用**英文逗号**隔开；脚本按后缀自动匹配到根域名 | `www.example.com,cdn.test.org` |
-| `EMAIL`                    | 接收通知的邮箱地址                                 | `your-email@example.com`       |
+| 变量名                         | 说明                                                             | 示例值                         |
+| :----------------------------- | :--------------------------------------------------------------- | :----------------------------- |
+| `ALIYUN_DNS_ACCESS_KEY_ID`     | DNS 验证用 AccessKey ID                                          | `LTAI5txxxxxxxxxxxxx`          |
+| `ALIYUN_DNS_ACCESS_KEY_SECRET` | DNS 验证用 AccessKey Secret                                      | `h6J9Zxxxxxxxxxxxxxxxxxxxx`    |
+| `ALIYUN_CDN_ACCESS_KEY_ID`     | CDN 部署用 AccessKey ID                                          | `LTAI5txxxxxxxxxxxxx`          |
+| `ALIYUN_CDN_ACCESS_KEY_SECRET` | CDN 部署用 AccessKey Secret                                      | `h6J9Zxxxxxxxxxxxxxxxxxxxx`    |
+| `DOMAINS`                      | 根域名，多个用**英文逗号**隔开；工作流申请 `*.域名` 泛解析证书   | `example.com,test.org`         |
+| `ALIYUN_CDN_DOMAINS`           | CDN 加速域名，多个用**英文逗号**隔开；脚本按后缀自动匹配到根域名 | `www.example.com,cdn.test.org` |
+| `EMAIL`                        | 接收通知的邮箱地址                                               | `your-email@example.com`       |
 
 ### 第四步：触发工作流运行
 
@@ -82,6 +82,6 @@
 2. 确保所有秘密变量已正确设置
 3. 确认阿里云 RAM 用户具有所需权限
 
-------
+---
 
-至此，您就完成了所有设置，之后每隔约60天，GitHub 就会自动帮你免费续期并部署证书，一劳永逸。  
+至此，您就完成了所有设置，之后每隔约60天，GitHub 就会自动帮你免费续期并部署证书，一劳永逸。
