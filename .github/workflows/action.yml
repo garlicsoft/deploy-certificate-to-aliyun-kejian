@@ -2,27 +2,36 @@ name: Auto Renew and Deploy SSL Certificates
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   schedule:
-    - cron: '0 0 20 */2 *' # 每两个月的第二十天执行一次
+    - cron: '0 0 20 */2 *'
 
 jobs:
   renew-deploy-cert:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    continue-on-error: false
 
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v2
+    - uses: actions/checkout@v6
 
     - name: Set up Python
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v6
       with:
-        python-version: '3.8'
+        python-version: '3.12'
+        cache: 'pip'
+
+    - name: Verify Python
+      shell: bash
+      run: |
+        python -V
+        python -c "import sysconfig; print('SOABI=', sysconfig.get_config_var('SOABI'))"
+
+    - name: Install Python dependencies
+      run: python -m pip install -r requirements.txt 'aliyun-python-sdk-core>=2.16' 'aliyun-python-sdk-cdn>=1.1'
 
     - name: Install acme.sh
       env:
-        EMAIL: ${{ secrets.EMAIL}}
+        EMAIL: ${{ secrets.EMAIL }}
       run: |
         sudo apt-get update
         sudo apt-get install -y socat
@@ -40,31 +49,30 @@ jobs:
     - name: Obtain SSL Certificates
       env:
         DOMAINS: ${{ secrets.DOMAINS }}
-        Ali_Key: ${{ secrets.ALIYUN_DNS_ACCESS_KEY_ID }}
-        Ali_Secret: ${{ secrets.ALIYUN_DNS_ACCESS_KEY_SECRET }}
+        Ali_Key: ${{ secrets.ALIYUN_ACCESS_KEY_ID }}
+        Ali_Secret: ${{ secrets.ALIYUN_ACCESS_KEY_SECRET }}
       run: |
         IFS=',' read -r -a domain_array <<< "${DOMAINS}"
         for domain in "${domain_array[@]}"; do
-          ~/.acme.sh/acme.sh --issue --dns dns_ali --server letsencrypt -d "*.${domain}" \
-          --key-file ~/certs/${domain}/privkey.pem --fullchain-file ~/certs/${domain}/fullchain.pem
+          ~/.acme.sh/acme.sh --issue --dns dns_ali --server letsencrypt -d "*.${domain}" -d "${domain}"
+          ~/.acme.sh/acme.sh --install-cert -d "*.${domain}" \
+            --key-file       ~/certs/${domain}/privkey.pem \
+            --fullchain-file ~/certs/${domain}/fullchain.pem
+          ls -l ~/certs/${domain}/privkey.pem ~/certs/${domain}/fullchain.pem
         done
-
-
-    - name: Install Python dependencies
-      run: pip install -r requirements.txt
 
     - name: Upload certificates to Alibaba Cloud CDN
       env:
-        ALIYUN_CDN_ACCESS_KEY_ID: ${{ secrets.ALIYUN_CDN_ACCESS_KEY_ID }}
-        ALIYUN_CDN_ACCESS_KEY_SECRET: ${{ secrets.ALIYUN_CDN_ACCESS_KEY_SECRET }}
+        ALIYUN_ACCESS_KEY_ID: ${{ secrets.ALIYUN_ACCESS_KEY_ID }}
+        ALIYUN_ACCESS_KEY_SECRET: ${{ secrets.ALIYUN_ACCESS_KEY_SECRET }}
         # 要设置域名的二级域名，例如要设置*.example.com，这里填写的就是example.com, 多个域名用英文逗号隔开
         DOMAINS: ${{ secrets.DOMAINS }}
         # 设置阿里云 CDN 加速域名，多个用英文逗号隔开；脚本会自动匹配到 DOMAINS 中的根域名
         ALIYUN_CDN_DOMAINS: ${{ secrets.ALIYUN_CDN_DOMAINS }}
-  
       run: python upload_certs_to_aliyun.py
 
     - name: Clean up
+      if: always()
       env:
         DOMAINS: ${{ secrets.DOMAINS }}
       run: |
