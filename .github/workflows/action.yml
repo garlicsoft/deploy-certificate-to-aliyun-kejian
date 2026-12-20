@@ -49,8 +49,8 @@ jobs:
     - name: Obtain SSL Certificates
       env:
         DOMAINS: ${{ secrets.DOMAINS }}
-        Ali_Key: ${{ secrets.ALIYUN_ACCESS_KEY_ID }}
-        Ali_Secret: ${{ secrets.ALIYUN_ACCESS_KEY_SECRET }}
+        Ali_Key: ${{ secrets.ALIYUN_DNS_ACCESS_KEY_ID }}
+        Ali_Secret: ${{ secrets.ALIYUN_DNS_ACCESS_KEY_SECRET }}
       run: |
         IFS=',' read -r -a domain_array <<< "${DOMAINS}"
         for domain in "${domain_array[@]}"; do
@@ -63,8 +63,8 @@ jobs:
 
     - name: Upload certificates to Alibaba Cloud CDN
       env:
-        ALIYUN_ACCESS_KEY_ID: ${{ secrets.ALIYUN_ACCESS_KEY_ID }}
-        ALIYUN_ACCESS_KEY_SECRET: ${{ secrets.ALIYUN_ACCESS_KEY_SECRET }}
+        ALIYUN_CDN_ACCESS_KEY_ID: ${{ secrets.ALIYUN_CDN_ACCESS_KEY_ID }}
+        ALIYUN_CDN_ACCESS_KEY_SECRET: ${{ secrets.ALIYUN_CDN_ACCESS_KEY_SECRET }}
         # 要设置域名的二级域名，例如要设置*.example.com，这里填写的就是example.com, 多个域名用英文逗号隔开
         DOMAINS: ${{ secrets.DOMAINS }}
         # 设置阿里云 CDN 加速域名，多个用英文逗号隔开；脚本会自动匹配到 DOMAINS 中的根域名

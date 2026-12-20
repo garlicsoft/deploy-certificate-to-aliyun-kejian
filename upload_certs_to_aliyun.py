@@ -124,8 +124,8 @@ def deploy_certificate(
 
 
 def main() -> int:
-    access_key_id = get_env_var("ALIYUN_ACCESS_KEY_ID")
-    access_key_secret = get_env_var("ALIYUN_ACCESS_KEY_SECRET")
+    access_key_id = get_env_var("ALIYUN_CDN_ACCESS_KEY_ID")
+    access_key_secret = get_env_var("ALIYUN_CDN_ACCESS_KEY_SECRET")
     domains = split_csv(get_env_var("DOMAINS"))
     cdn_domains = split_csv(get_env_var("ALIYUN_CDN_DOMAINS"))
     cert_date = dt.datetime.now().strftime("%Y%m%d")
